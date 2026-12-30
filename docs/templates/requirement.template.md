@@ -3,7 +3,7 @@ id: REQ-XXX
 title: Short Imperative Title
 status: draft
 priority: medium
-targets: [cpp, rust]
+targets: []
 ---
 
 # REQ-XXX: Short Imperative Title

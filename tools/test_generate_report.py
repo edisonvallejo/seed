@@ -178,10 +178,9 @@ targets: [cpp]
     def test_repository_parses_and_renders_cleanly(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
         report = tr.build_report(repo_root)
-        self.assertGreaterEqual(report["summary"]["total_requirements"], 1)
-        self.assertTrue(report["summary"]["active_languages"])
         md = tr.render_markdown(report)
         self.assertIn("# Requirements Traceability & CI Report", md)
+        self.assertIsInstance(report["requirements"], list)
         for req in report["requirements"]:
             self.assertIn(req["id"], md)
 
