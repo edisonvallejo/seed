@@ -4,6 +4,12 @@
 
 namespace {
 
+template <std::size_t Capacity>
+concept ValidRingBuffer = requires { typename seed::RingBuffer<int, Capacity>; };
+
+static_assert(!ValidRingBuffer<0>);
+static_assert(ValidRingBuffer<1>);
+
 // @verifies REQ-001
 TEST(RingBufferTest, PreservesFifoOrderAndWrapAround) {
   seed::RingBuffer<int, 3> buffer;
@@ -43,11 +49,6 @@ TEST(RingBufferTest, RejectsPushWhenFullWithoutDataLoss) {
 
   EXPECT_EQ(buffer.pop(), 1);
   EXPECT_EQ(buffer.pop(), 2);
-
-  seed::RingBuffer<int, 0> zero_buffer;
-  EXPECT_TRUE(zero_buffer.full());
-  EXPECT_FALSE(zero_buffer.push(99));
-  EXPECT_EQ(zero_buffer.size(), 0U);
 }
 
 // @verifies REQ-003

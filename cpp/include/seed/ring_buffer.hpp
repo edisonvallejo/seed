@@ -10,38 +10,30 @@ namespace seed {
 // Fixed-capacity FIFO circular buffer (zero heap allocation).
 // @req REQ-001
 template <typename T, std::size_t Capacity>
+  requires(Capacity > 0)
 class RingBuffer {
  public:
   // @req REQ-001, REQ-002
   [[nodiscard]] bool push(T value) {
-    if constexpr (Capacity == 0) {
-      (void)value;
+    if (full()) {
       return false;
-    } else {
-      if (full()) {
-        return false;
-      }
-      storage_[tail_].emplace(std::move(value));
-      tail_ = (tail_ + 1) % Capacity;
-      ++size_;
-      return true;
     }
+    storage_[tail_].emplace(std::move(value));
+    tail_ = (tail_ + 1) % Capacity;
+    ++size_;
+    return true;
   }
 
   // @req REQ-001, REQ-003
   std::optional<T> pop() {
-    if constexpr (Capacity == 0) {
+    if (empty()) {
       return std::nullopt;
-    } else {
-      if (empty()) {
-        return std::nullopt;
-      }
-      std::optional<T> item = std::move(storage_[head_]);
-      storage_[head_].reset();
-      head_ = (head_ + 1) % Capacity;
-      --size_;
-      return item;
     }
+    std::optional<T> item = std::move(storage_[head_]);
+    storage_[head_].reset();
+    head_ = (head_ + 1) % Capacity;
+    --size_;
+    return item;
   }
 
   [[nodiscard]] std::size_t size() const noexcept { return size_; }
