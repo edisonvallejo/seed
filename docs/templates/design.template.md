@@ -17,7 +17,7 @@ satisfies: [REQ-XXX]
 ## 2. Requirements Coverage
 | Requirement | Design Element | Planned Tests (`@verifies`) |
 | :--- | :--- | :--- |
-| `REQ-XXX` | Mechanism / component | `Suite.Test` (C++) / `tests::test` (Rust) |
+| `REQ-XXX` | Mechanism / component | `TestCaseName` |
 
 - **Gaps / Partial Coverage:** None
 
@@ -30,11 +30,8 @@ flowchart LR
 - **Dependencies:**
 
 ## 4. Interfaces & Behavior
-```cpp
-// Public C++ API / contracts (omit if not applicable)
-```
-```rust
-// Public Rust API / contracts (omit if not applicable)
+```text
+// Public APIs / data structures / contracts
 ```
 - **Flows / State Transitions / Key Scenarios:**
 

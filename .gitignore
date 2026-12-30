@@ -1,9 +1,3 @@
-# Build directories
-build/
-cpp/build/
-out/
-rust/target/
-
 # Generated reports & test artifacts
 reports/*.md
 reports/*.json
@@ -21,6 +15,5 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
-compile_commands.json
 *.swp
 *.swo

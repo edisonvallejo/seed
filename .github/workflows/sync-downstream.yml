@@ -1,0 +1,73 @@
+name: Sync Shared Files to Language Templates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync ${{ matrix.repo }}
+    if: github.repository == 'edisonvallejo/seed'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: [seed-cpp, seed-rust]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync shared allowlist and open/update PR on edisonvallejo/${{ matrix.repo }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATES_PUSH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing TEMPLATES_PUSH_TOKEN secret (Fine-Grained PAT with Contents+Pull requests RW on seed-cpp and seed-rust)."
+            exit 1
+          fi
+
+          SHARED_PATHS=(
+            ".agents/skills"
+            ".github/PULL_REQUEST_TEMPLATE.md"
+            "docs/guidelines/docs.md"
+            "docs/guidelines/design.md"
+            "docs/guidelines/coding.md"
+            "docs/templates"
+            "tools/generate_report.py"
+            "tools/test_generate_report.py"
+          )
+
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/edisonvallejo/${{ matrix.repo }}.git"
+          TARGET="/tmp/sync-${{ matrix.repo }}"
+          BRANCH="sync/seed-shared"
+          rm -rf "$TARGET"
+          git clone --branch main --single-branch "$REMOTE" "$TARGET" >/dev/null 2>&1
+
+          cd "$TARGET"
+          git checkout -B "$BRANCH"
+          for rel in "${SHARED_PATHS[@]}"; do
+            rm -rf "$TARGET/$rel"
+            mkdir -p "$(dirname "$TARGET/$rel")"
+            cp -a "$GITHUB_WORKSPACE/$rel" "$TARGET/$rel"
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Shared files already up to date in ${{ matrix.repo }}."
+            exit 0
+          fi
+
+          git commit -m "Sync shared files from edisonvallejo/seed@${GITHUB_SHA::7}"
+          git push -f -u origin "$BRANCH"
+
+          if ! gh pr view "$BRANCH" -R "edisonvallejo/${{ matrix.repo }}" >/dev/null 2>&1; then
+            gh pr create -R "edisonvallejo/${{ matrix.repo }}" \
+              --base main --head "$BRANCH" \
+              --title "Sync shared guidelines, skills, and tooling from seed" \
+              --body "Automated sync of shared language-agnostic files from \`edisonvallejo/seed@${GITHUB_SHA::7}\`."
+          fi

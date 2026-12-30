@@ -2,7 +2,7 @@
 name: design-review
 description: >-
   Use this skill when reviewing a proposed DES-XXX.md design spec for
-  requirement coverage, C++/Rust API ergonomics, memory safety, edge cases,
+  requirement coverage, API ergonomics, safety, edge cases,
   and verification completeness.
 ---
 
@@ -12,10 +12,9 @@ Audit `docs/design/DES-XXX.md` against `docs/guidelines/design.md` and `docs/gui
 
 ## Checklist
 
-1. **Coverage & Scope**: Every `REQ-XXX` in `satisfies:` and all acceptance criteria are covered with planned `@verifies` tests per active language; flag scope creep.
+1. **Coverage & Scope**: Every `REQ-XXX` in `satisfies:` and all acceptance criteria are covered with planned `@verifies` tests per active target; flag scope creep.
 2. **Design Quality**: Check against `docs/guidelines/design.md` review criteria (simplicity, completeness, implementability, no over-prescription, diagram/table-first conciseness).
-3. **C++ Safety (if targeted)**: RAII/lifetimes, bounds, concurrency, error handling, performance, build/platform constraints.
-4. **Rust Safety (if targeted)**: Ownership/borrowing, `Option`/`Result` error handling, zero unexpected panics, memory/performance bounds.
+3. **Systems & Language Safety**: Check ownership/lifetimes, bounds, concurrency, error handling, performance, and platform/build constraints against `docs/guidelines/`.
 
 ## Output
 
