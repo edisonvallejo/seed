@@ -16,8 +16,17 @@ impl<T, const CAPACITY: usize> Default for RingBuffer<T, CAPACITY> {
 
 impl<T, const CAPACITY: usize> RingBuffer<T, CAPACITY> {
     // @req REQ-001
+    /// Creates an empty buffer (`CAPACITY` must be greater than `0`).
+    ///
+    /// ```compile_fail
+    /// use seed_core::RingBuffer;
+    /// let _buf = RingBuffer::<i32, 0>::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
+        const {
+            assert!(CAPACITY > 0, "RingBuffer capacity must be greater than 0");
+        }
         Self {
             storage: core::array::from_fn(|_| None),
             head: 0,
@@ -28,7 +37,7 @@ impl<T, const CAPACITY: usize> RingBuffer<T, CAPACITY> {
 
     // @req REQ-001, REQ-002
     pub fn push(&mut self, value: T) -> Result<(), T> {
-        if CAPACITY == 0 || self.is_full() {
+        if self.is_full() {
             return Err(value);
         }
         self.storage[self.tail] = Some(value);
@@ -39,7 +48,7 @@ impl<T, const CAPACITY: usize> RingBuffer<T, CAPACITY> {
 
     // @req REQ-001, REQ-003
     pub fn pop(&mut self) -> Option<T> {
-        if CAPACITY == 0 || self.is_empty() {
+        if self.is_empty() {
             return None;
         }
         let item = self.storage[self.head].take();
@@ -112,11 +121,6 @@ mod tests {
 
         assert_eq!(buffer.pop(), Some(1));
         assert_eq!(buffer.pop(), Some(2));
-
-        let mut zero_buffer = RingBuffer::<i32, 0>::new();
-        assert!(zero_buffer.is_full());
-        assert_eq!(zero_buffer.push(99), Err(99));
-        assert_eq!(zero_buffer.len(), 0);
     }
 
     // @verifies REQ-003
