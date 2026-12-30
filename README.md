@@ -39,7 +39,8 @@ make report-strict   # Same, exiting non-zero on missing links or failures
 
 ## Bootstrap a New Project
 
-Click **Use this template** on GitHub (or `git clone`), then run:
+- **1-click single-language templates** (auto-published from `seed`): [seed-cpp](https://github.com/edisonvallejo/seed-cpp) (C++20) or [seed-rust](https://github.com/edisonvallejo/seed-rust) (Rust).
+- **Polyglot or custom bootstrap:** Click **Use this template** on `seed` (or `git clone`), then run:
 
 ```bash
 python3 tools/init-project.py --name my-project --lang cpp                  # C++ only

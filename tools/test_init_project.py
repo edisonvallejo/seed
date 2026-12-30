@@ -36,6 +36,7 @@ class InitProjectTests(unittest.TestCase):
     def _assert_bootstrapped_tools_tests_pass(self, root: Path) -> None:
         self.assertFalse((root / "tools/init-project.py").exists())
         self.assertFalse((root / "tools/test_init_project.py").exists())
+        self.assertFalse((root / ".github/workflows/publish-templates.yml").exists())
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", str(root / "tools"), "-v"],
             cwd=root,

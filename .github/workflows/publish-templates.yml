@@ -1,0 +1,70 @@
+name: Publish Language Templates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.repo }}
+    if: github.repository == 'edisonvallejo/seed'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: cpp
+            repo: seed-cpp
+          - lang: rust
+            repo: seed-rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate and verify ${{ matrix.repo }}
+        shell: bash
+        run: |
+          DEST="/tmp/template-${{ matrix.lang }}"
+          rm -rf "$DEST"
+          cp -a "$GITHUB_WORKSPACE" "$DEST"
+          rm -rf "$DEST/.git"
+          python3 "$DEST/tools/init-project.py" \
+            --name "${{ matrix.repo }}" \
+            --lang "${{ matrix.lang }}" \
+            --repo-root "$DEST"
+          python3 -m unittest discover -s "$DEST/tools" -v
+      - name: Push to edisonvallejo/${{ matrix.repo }}
+        shell: bash
+        env:
+          TEMPLATES_PUSH_TOKEN: ${{ secrets.TEMPLATES_PUSH_TOKEN }}
+        run: |
+          if [ -z "$TEMPLATES_PUSH_TOKEN" ]; then
+            echo "::error::Missing TEMPLATES_PUSH_TOKEN secret (Fine-Grained PAT with Contents+Workflows RW on seed-cpp and seed-rust)."
+            exit 1
+          fi
+          REMOTE="https://x-access-token:${TEMPLATES_PUSH_TOKEN}@github.com/edisonvallejo/${{ matrix.repo }}.git"
+          TARGET="/tmp/remote-${{ matrix.repo }}"
+          rm -rf "$TARGET"
+          if git clone --branch main --single-branch "$REMOTE" "$TARGET" >/dev/null 2>&1; then
+            find "$TARGET" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          else
+            mkdir -p "$TARGET"
+            git -C "$TARGET" init -b main
+            git -C "$TARGET" remote add origin "$REMOTE"
+          fi
+          cp -a "/tmp/template-${{ matrix.lang }}/." "$TARGET/"
+          cd "$TARGET"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish for ${{ matrix.repo }}."
+          else
+            git commit -m "Sync from edisonvallejo/seed@${GITHUB_SHA::7}"
+            git push -u origin main
+          fi

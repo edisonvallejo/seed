@@ -233,9 +233,13 @@ See [AGENTS.md](AGENTS.md) for traceability conventions and skills, and `docs/gu
         encoding="utf-8",
     )
 
-    # 5. Remove template-only bootstrapper files so `make tools-test` passes in the new repo.
-    for bootstrap_file in ("tools/init-project.py", "tools/test_init_project.py"):
-        path = repo_root / bootstrap_file
+    # 5. Remove template-only files so bootstrapped repos stay clean and pass CI.
+    for template_file in (
+        "tools/init-project.py",
+        "tools/test_init_project.py",
+        ".github/workflows/publish-templates.yml",
+    ):
+        path = repo_root / template_file
         if path.is_file():
             path.unlink()
 
