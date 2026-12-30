@@ -9,6 +9,8 @@ concept ValidRingBuffer = requires { typename seed::RingBuffer<int, Capacity>; }
 
 static_assert(!ValidRingBuffer<0>);
 static_assert(ValidRingBuffer<1>);
+static_assert(noexcept(std::declval<seed::RingBuffer<int, 1>&>().push(1)));
+static_assert(noexcept(std::declval<seed::RingBuffer<int, 1>&>().pop()));
 
 // @verifies REQ-001
 TEST(RingBufferTest, PreservesFifoOrderAndWrapAround) {
